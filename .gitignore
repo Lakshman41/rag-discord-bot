@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+env/
+*.egg-info/
+build/
+dist/
+.env
+.env.*
+chroma_db/
+*.json
+.vscode/
+.idea/
+*.swp
