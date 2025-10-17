@@ -1,7 +1,8 @@
 """
-Advanced RAG System with Web3-specific optimizations
+Advanced RAG System with Web3-specific optimizations and Cloudinary support
 """
 import os
+import requests
 from typing import List, Dict, Any
 from langchain_community.document_loaders import TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -13,6 +14,7 @@ from langchain_core.runnables import RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
 from src.core.llm_gateway import Web3LLMGateway
 from src.config.settings import config
+from src.utils.cloudinary_manager import get_cloudinary_manager
 
 class Web3RAGSystem:
     """
@@ -45,13 +47,44 @@ class Web3RAGSystem:
         print("✅ Web3 RAG System initialized successfully!")
     
     def _load_knowledge_base(self):
-        """Load and process the knowledge base"""
-        if not os.path.exists(config.rag.knowledge_base_path):
-            raise FileNotFoundError(f"Knowledge base not found: {config.rag.knowledge_base_path}")
+        """Load and process the knowledge base from Cloudinary or local file"""
+        documents = []
         
-        # Load documents
-        loader = TextLoader(config.rag.knowledge_base_path)
-        documents = loader.load()
+        # Get current FAQ ID from FAQ manager if available
+        current_faq_id = config.rag.cloudinary_file_id
+        try:
+            from src.api.faq_manager import faq_manager
+            current_faq_id = faq_manager.current_faq_id
+            print(f"📋 Using FAQ ID: {current_faq_id}")
+        except ImportError:
+            print(f"📋 Using configured FAQ ID: {current_faq_id}")
+        
+        # Try to load from Cloudinary first
+        cloudinary_manager = get_cloudinary_manager()
+        if cloudinary_manager and current_faq_id:
+            try:
+                print("🌐 Loading knowledge base from Cloudinary...")
+                local_path = cloudinary_manager.download_file(
+                    current_faq_id, 
+                    "rag-bot", 
+                    f"data/faqs_{current_faq_id}.txt"
+                )
+                loader = TextLoader(local_path)
+                documents = loader.load()
+                print(f"✅ Knowledge base loaded from Cloudinary (ID: {current_faq_id})")
+            except Exception as e:
+                print(f"⚠️ Failed to load from Cloudinary: {e}")
+                print("🔄 Falling back to local file...")
+        
+        # Fallback to local file
+        if not documents:
+            if not os.path.exists(config.rag.knowledge_base_path):
+                raise FileNotFoundError(f"Knowledge base not found: {config.rag.knowledge_base_path}")
+            
+            print("📁 Loading knowledge base from local file...")
+            loader = TextLoader(config.rag.knowledge_base_path)
+            documents = loader.load()
+            print("✅ Knowledge base loaded from local file")
         
         # Split documents with Web3-optimized settings
         text_splitter = RecursiveCharacterTextSplitter(

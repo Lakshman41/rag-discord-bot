@@ -275,13 +275,15 @@ class Web3LangGraphWorkflow:
         
         # Remove any "Based on the available information" prefix
         if response.startswith("Based on the available information"):
-            response = response.split("Context about QuantumChain Protocol:")[0].strip()
+            # Only remove the prefix, don't split the response
             if response.endswith("appears to be a blockchain technology."):
                 response = response.replace("Based on the available information, QuantumChain Protocol appears to be a blockchain technology.", "").strip()
+            else:
+                # Remove just the prefix, keep the rest of the response
+                response = response.replace("Based on the available information, ", "").strip()
         
-        # Keep response concise - limit to reasonable length
-        if len(response) > 500:
-            response = response[:500] + "..."
+        # Keep response concise but don't truncate mid-sentence
+        # Remove the character limit to allow complete responses
         
         # Ensure response is a single paragraph
         response = response.replace('\n\n', ' ').replace('\n', ' ').strip()

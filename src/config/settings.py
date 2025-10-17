@@ -33,6 +33,13 @@ class LLMConfig:
     max_retries: int = int(os.getenv("LLM_MAX_RETRIES", "3"))
     
 @dataclass
+class CloudinaryConfig:
+    """Cloudinary configuration"""
+    cloud_name: str = os.getenv("CLOUDINARY_CLOUD_NAME", "")
+    api_key: str = os.getenv("CLOUDINARY_API_KEY", "")
+    api_secret: str = os.getenv("CLOUDINARY_API_SECRET", "")
+
+@dataclass
 class RAGConfig:
     """RAG system configuration"""
     knowledge_base_path: str = os.getenv("KNOWLEDGE_BASE_PATH", "data/FAQs.txt")
@@ -40,6 +47,8 @@ class RAGConfig:
     chunk_size: int = int(os.getenv("CHUNK_SIZE", "1000"))
     chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "200"))
     vector_db_path: str = os.getenv("VECTOR_DB_PATH", "./data/vector_db")
+    cloudinary_file_id: str = os.getenv("CLOUDINARY_FILE_ID", "faqs")
+    use_cloudinary: bool = os.getenv("USE_CLOUDINARY", "false").lower() == "true"
     
 @dataclass
 class LangGraphConfig:
@@ -55,6 +64,7 @@ class Config:
         self.web3 = Web3Config()
         self.discord = DiscordConfig()
         self.llm = LLMConfig()
+        self.cloudinary = CloudinaryConfig()
         self.rag = RAGConfig()
         self.langgraph = LangGraphConfig()
         

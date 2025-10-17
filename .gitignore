@@ -82,11 +82,20 @@ debug_*.py
 send_test_*.py
 test_discord_*.py
 
-# Documentation (keep only essential)
+# Documentation (exclude all except README)
 docs/
 examples/
+BOT_MANAGEMENT.md
+DEPLOYMENT.md
+
+# Requirements files (exclude minimal version)
+requirements_minimal.txt
 
 # Logs and runtime
 logs/
 *.log
 *.out
+
+# Deployment
+.env
+docker-compose.override.yml

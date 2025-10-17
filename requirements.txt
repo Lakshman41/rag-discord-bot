@@ -29,3 +29,12 @@ numpy>=1.26.0
 # Utilities
 pydantic==2.4.0
 typing-extensions==4.8.0
+
+# Cloudinary for file management
+cloudinary==1.36.0
+
+# Deployment dependencies
+gunicorn==21.2.0
+uvicorn==0.24.0
+fastapi==0.104.1
+psutil==5.9.6

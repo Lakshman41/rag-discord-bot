@@ -191,8 +191,8 @@ class Web3DiscordBot:
             except (IOError, OSError):
                 pass
     
-    def run(self):
-        """Start the Discord bot"""
+    async def run(self):
+        """Start the Discord bot asynchronously"""
         print("🔍 Starting bot initialization...")
         
         if not config.discord.bot_token:
@@ -210,7 +210,7 @@ class Web3DiscordBot:
         print("🚀 Starting Web3 RAG Discord Bot...")
         try:
             print("🔗 Connecting to Discord...")
-            self.client.run(config.discord.bot_token)
+            await self.client.start(config.discord.bot_token)
         except Exception as e:
             print(f"❌ Bot error: {e}")
             raise

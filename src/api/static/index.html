@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Discord Bot - FAQ Management</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+        }
+        .section h2 {
+            color: #555;
+            margin-top: 0;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        input[type="file"], input[type="text"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button.danger {
+            background-color: #dc3545;
+        }
+        button.danger:hover {
+            background-color: #c82333;
+        }
+        .file-list {
+            margin-top: 15px;
+        }
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+        }
+        .file-info {
+            flex: 1;
+        }
+        .file-name {
+            font-weight: 500;
+            color: #333;
+        }
+        .file-details {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .current-badge {
+            background-color: #28a745;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 RAG Discord Bot - FAQ Management</h1>
+        
+        <div id="status"></div>
+        
+        <!-- Upload Section -->
+        <div class="section">
+            <h2>📤 Upload New FAQ File</h2>
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label for="fileInput">Select FAQ File (.txt only):</label>
+                    <input type="file" id="fileInput" accept=".txt" required>
+                </div>
+                <div class="form-group">
+                    <label for="faqId">FAQ ID (optional):</label>
+                    <input type="text" id="faqId" placeholder="Leave empty for auto-generated ID">
+                </div>
+                <button type="submit">Upload FAQ File</button>
+            </form>
+        </div>
+        
+        <!-- FAQ List Section -->
+        <div class="section">
+            <h2>📋 Available FAQ Files</h2>
+            <button onclick="loadFAQList()">Refresh List</button>
+            <div id="faqList" class="file-list">
+                <p>Loading...</p>
+            </div>
+        </div>
+        
+        <!-- Current FAQ Section -->
+        <div class="section">
+            <h2>⚙️ Current FAQ Settings</h2>
+            <div id="currentFAQ">
+                <p>Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        
+        // Load current FAQ info
+        async function loadCurrentFAQ() {
+            try {
+                const response = await fetch(`${API_BASE}/api/faq/current`);
+                const data = await response.json();
+                
+                const currentDiv = document.getElementById('currentFAQ');
+                currentDiv.innerHTML = `
+                    <p><strong>Current FAQ ID:</strong> ${data.current_faq_id}</p>
+                    <p><strong>Default FAQ ID:</strong> ${data.default_faq_id}</p>
+                    <p><strong>Cloudinary Status:</strong> ${data.cloudinary_configured ? '✅ Configured' : '❌ Not Configured'}</p>
+                `;
+            } catch (error) {
+                document.getElementById('currentFAQ').innerHTML = `<p>Error loading current FAQ: ${error.message}</p>`;
+            }
+        }
+        
+        // Load FAQ list
+        async function loadFAQList() {
+            try {
+                const response = await fetch(`${API_BASE}/api/faq/list`);
+                const data = await response.json();
+                
+                const listDiv = document.getElementById('faqList');
+                if (data.files && data.files.length > 0) {
+                    listDiv.innerHTML = data.files.map(file => `
+                        <div class="file-item">
+                            <div class="file-info">
+                                <div class="file-name">
+                                    ${file.faq_id}
+                                    ${file.is_current ? '<span class="current-badge">CURRENT</span>' : ''}
+                                </div>
+                                <div class="file-details">
+                                    Size: ${(file.size / 1024).toFixed(1)} KB | 
+                                    Created: ${new Date(file.created_at).toLocaleDateString()}
+                                </div>
+                            </div>
+                            <div>
+                                ${!file.is_current ? `<button onclick="switchFAQ('${file.faq_id}')">Switch To</button>` : ''}
+                                ${file.faq_id !== 'faqs' ? `<button class="danger" onclick="deleteFAQ('${file.faq_id}')">Delete</button>` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    listDiv.innerHTML = '<p>No FAQ files found.</p>';
+                }
+            } catch (error) {
+                document.getElementById('faqList').innerHTML = `<p>Error loading FAQ list: ${error.message}</p>`;
+            }
+        }
+        
+        // Upload form handler
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('fileInput');
+            const faqIdInput = document.getElementById('faqId');
+            
+            if (!fileInput.files[0]) {
+                showStatus('Please select a file to upload.', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            if (faqIdInput.value.trim()) {
+                formData.append('faq_id', faqIdInput.value.trim());
+            }
+            
+            try {
+                showStatus('Uploading file...', 'success');
+                document.body.classList.add('loading');
+                
+                const response = await fetch(`${API_BASE}/api/faq/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(`✅ ${data.message}`, 'success');
+                    fileInput.value = '';
+                    faqIdInput.value = '';
+                    loadFAQList();
+                    loadCurrentFAQ();
+                } else {
+                    showStatus(`❌ Upload failed: ${data.detail || 'Unknown error'}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Upload error: ${error.message}`, 'error');
+            } finally {
+                document.body.classList.remove('loading');
+            }
+        });
+        
+        // Switch FAQ
+        async function switchFAQ(faqId) {
+            try {
+                showStatus(`Switching to FAQ: ${faqId}...`, 'success');
+                
+                const response = await fetch(`${API_BASE}/api/faq/switch/${faqId}`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(`✅ ${data.message}`, 'success');
+                    loadFAQList();
+                    loadCurrentFAQ();
+                } else {
+                    showStatus(`❌ Switch failed: ${data.detail || 'Unknown error'}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Switch error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Delete FAQ
+        async function deleteFAQ(faqId) {
+            if (!confirm(`Are you sure you want to delete FAQ: ${faqId}?`)) {
+                return;
+            }
+            
+            try {
+                showStatus(`Deleting FAQ: ${faqId}...`, 'success');
+                
+                const response = await fetch(`${API_BASE}/api/faq/delete/${faqId}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(`✅ ${data.message}`, 'success');
+                    loadFAQList();
+                } else {
+                    showStatus(`❌ Delete failed: ${data.detail || 'Unknown error'}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Delete error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Show status message
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        // Load data on page load
+        window.addEventListener('load', () => {
+            loadCurrentFAQ();
+            loadFAQList();
+        });
+    </script>
+</body>
+</html>

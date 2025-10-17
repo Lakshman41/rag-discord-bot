@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  rag-discord-bot:
+    build: .
+    container_name: rag-discord-bot
+    restart: unless-stopped
+    environment:
+      # Discord Configuration
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN}
+      - DISCORD_TARGET_CHANNEL_ID=${DISCORD_TARGET_CHANNEL_ID}
+      - ESCALATION_CHANNEL_ID=${ESCALATION_CHANNEL_ID}
+      
+      # LLM Gateway Configuration
+      - LLM_GATEWAY_API_KEY=${LLM_GATEWAY_API_KEY}
+      - LLM_BASE_URL=${LLM_BASE_URL}
+      - LLM_TIMEOUT=${LLM_TIMEOUT:-30}
+      - LLM_MAX_RETRIES=${LLM_MAX_RETRIES:-3}
+      
+      # Web3 Configuration
+      - WEB3_RPC_URL=${WEB3_RPC_URL}
+      - CHAIN_ID=${CHAIN_ID:-1}
+      - CONTRACT_ADDRESS=${CONTRACT_ADDRESS}
+      - GAS_LIMIT=${GAS_LIMIT:-300000}
+      - MAX_FEE_PER_GAS=${MAX_FEE_PER_GAS:-20000000000}
+      
+      # RAG Configuration
+      - KNOWLEDGE_BASE_PATH=${KNOWLEDGE_BASE_PATH:-data/FAQs.txt}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+      - CHUNK_SIZE=${CHUNK_SIZE:-1000}
+      - CHUNK_OVERLAP=${CHUNK_OVERLAP:-200}
+      - VECTOR_DB_PATH=${VECTOR_DB_PATH:-./data/vector_db}
+      
+      # Cloudinary Configuration
+      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
+      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
+      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
+      - CLOUDINARY_FILE_ID=${CLOUDINARY_FILE_ID:-faqs}
+      - USE_CLOUDINARY=${USE_CLOUDINARY:-false}
+      
+      # LangGraph Configuration
+      - WORKFLOW_MAX_RETRIES=${WORKFLOW_MAX_RETRIES:-3}
+      - WORKFLOW_TIMEOUT=${WORKFLOW_TIMEOUT:-60}
+      - ENABLE_CHECKPOINTING=${ENABLE_CHECKPOINTING:-true}
+      - CHECKPOINT_PATH=${CHECKPOINT_PATH:-./data/checkpoints}
+      
+      # Deployment Configuration
+      - DEPLOYMENT_ENV=${DEPLOYMENT_ENV:-production}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - bot_data:/app/data/vector_db
+    
+    ports:
+      - "8001:8001"
+    
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8001/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  bot_data:
+    driver: local
