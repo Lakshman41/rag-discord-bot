@@ -1,0 +1,29 @@
+Q: What is QuantumChain Protocol?
+A: QuantumChain Protocol is a Layer 2 scaling solution built on top of Ethereum that enables instant, low-cost, and privacy-preserving transactions. It uses advanced cryptographic techniques and rollup technology to combine multiple transactions into one, reducing congestion and improving scalability without compromising Ethereum’s security.
+
+Q: How does QuantumChain improve Ethereum’s scalability?
+A: QuantumChain batches thousands of transactions off-chain and periodically submits compressed proofs to Ethereum. This drastically reduces gas costs and network load. It leverages zk-rollups for verification, ensuring that all batched transactions remain valid and secure while increasing throughput to several thousand transactions per second.
+
+Q: How does QuantumChain ensure user privacy?
+A: QuantumChain uses zero-knowledge proofs (zk-SNARKs) to hide transaction details like sender, receiver, and amount while still verifying their validity. This means users can transact anonymously without exposing sensitive data on the public Ethereum ledger.
+
+Q: Is QuantumChain compatible with existing Ethereum dApps and wallets?
+A: Yes. QuantumChain is EVM-compatible, meaning developers can easily deploy or migrate their existing Ethereum smart contracts to QuantumChain with minimal changes. Users can also connect using popular wallets like MetaMask or WalletConnect.
+
+Q: What makes QuantumChain different from other Layer 2 solutions like Arbitrum or zkSync?
+A: While many Layer 2s focus on scalability, QuantumChain emphasizes privacy + speed. It’s built with a hybrid zk-rollup model optimized for private payments and instant finality, making it ideal for confidential DeFi transactions and Web3 applications requiring both anonymity and speed.
+
+Q: How fast are transactions on QuantumChain?
+A: Transactions on QuantumChain achieve near-instant finality, typically under 2 seconds. Since most computation happens off-chain, users experience seamless transfers without waiting for Ethereum block confirmations.
+
+Q: What token does QuantumChain use for fees?
+A: QuantumChain primarily uses ETH for transaction fees, maintaining compatibility with Ethereum’s native currency. However, the protocol’s governance and staking mechanisms are powered by its native QCP token.
+
+Q: How secure is QuantumChain Protocol?
+A: QuantumChain inherits Ethereum’s base-layer security. All state changes are verified on-chain using zk-proofs, ensuring that even if the Layer 2 network were compromised, user funds remain safe and recoverable. Additionally, periodic audits and bug bounty programs strengthen security.
+
+Q: Can developers build dApps on QuantumChain?
+A: Absolutely. Developers can deploy smart contracts directly on QuantumChain using Solidity and standard Ethereum tools (like Hardhat or Remix). QuantumChain offers an SDK and API suite for seamless integration of privacy and instant transaction features into dApps.
+
+Q: When will QuantumChain mainnet launch and how can users participate?
+A: QuantumChain is currently in testnet phase. Developers and early adopters can participate by testing dApps, reporting bugs, and earning community rewards. The mainnet launch is scheduled for Q2 2026, and users will be able to bridge assets from Ethereum using the official QuantumBridge.

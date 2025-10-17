@@ -1,16 +1,92 @@
+# Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
 venv/
 env/
-*.egg-info/
-build/
-dist/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment Variables
 .env
-.env.*
-chroma_db/
-*.json
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE
 .vscode/
 .idea/
 *.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Data and Vector Databases
+data/vector_db/
+data/checkpoints/
+chroma_db/
+*.db
+*.sqlite
+*.sqlite3
+
+# Performance and Metrics
+performance_metrics.json
+*.metrics
+
+# Temporary files
+*.tmp
+*.temp
+/tmp/
+
+# Process lock files
+*.lock
+
+# Test files (keep only essential ones)
+test_*.py
+*_test.py
+debug_*.py
+send_test_*.py
+test_discord_*.py
+
+# Documentation (keep only essential)
+docs/
+examples/
+
+# Logs and runtime
+logs/
+*.log
+*.out
