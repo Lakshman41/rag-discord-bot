@@ -1,4 +1,4 @@
-# QuantumChain Protocol RAG Bot
+# RAG Bot
 
 🚀 **Advanced Web3 AI Assistant with LangGraph Workflow Orchestration**
 
